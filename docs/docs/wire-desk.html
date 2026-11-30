@@ -368,7 +368,7 @@
   }
   .entry{
     display:grid;
-    grid-template-columns:150px 1fr;
+    grid-template-columns:182px 1fr;
     gap:16px;
     padding:14px 0;
     border-bottom:1px solid var(--hairline);
@@ -403,6 +403,36 @@
     font-size:11px;
     color:var(--muted);
     line-height:1.6;
+    display:flex;
+    align-items:center;
+    gap:9px;
+  }
+  .entry-meta .src-text{min-width:0; line-height:1.4;}
+  /* logo tile: the site's icon on a light square so dark logos stay visible on the dark page */
+  .src-logo{
+    flex:none;
+    width:28px;
+    height:28px;
+    border-radius:6px;
+    background:#F4F1EA;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+  }
+  .src-logo img{width:20px; height:20px; display:block;}
+  .src-logo .src-ini{display:none;}
+  /* fallback: coloured initials badge, used when there is no icon or it fails to load */
+  .src-logo.fallback{
+    background:color-mix(in srgb, var(--cat) 33%, transparent);
+    border:1px solid var(--cat);
+  }
+  .src-logo.fallback .src-ini{
+    display:block;
+    font-family:var(--mono);
+    font-size:10px;
+    font-weight:700;
+    color:var(--cat-tint, var(--paper));
   }
   .entry-meta .src-name{
     font-family:var(--sans);
@@ -897,6 +927,40 @@ function catTint(catId){
   return c ? c.tint : '#C3CADB';
 }
 
+// website behind each source, used only to fetch its small icon for the logo tile
+const SITE_BY_ID = {
+  'cma':'gov.uk', 'ofcom':'ofcom.org.uk', 'dpc':'dataprotection.ie', 'ico':'ico.org.uk',
+  'boe':'bankofengland.co.uk', 'bbc-econ':'bbc.co.uk', 'bbc-tech':'bbc.co.uk', 'bbc-biz':'bbc.co.uk',
+  'cityam':'cityam.com', 'ft-companies':'ft.com', 'ft-uk':'ft.com',
+  'gu-tech':'theguardian.com', 'gu-biz':'theguardian.com', 'aisi':'aisi.gov.uk',
+  'sky-biz':'news.sky.com', 'telegraph':'telegraph.co.uk', 'independent-biz':'independent.co.uk',
+  'times-business':'thetimes.co.uk', 'reuters-uk':'reuters.com', 'bloomberg-uk':'bloomberg.com',
+  'google-uk':'blog.google', 'astrazeneca':'astrazeneca.com', 'bp-press':'bp.com', 'revolut':'revolut.com'
+};
+function siteOf(src){
+  if(src.site) return src.site;
+  if(SITE_BY_ID[src.id]) return SITE_BY_ID[src.id];
+  // custom sources: use the feed's own address, unless it's just a relay (newsletter/search services)
+  try{
+    const first = Array.isArray(src.url) ? src.url[0] : src.url;
+    const u = typeof first === 'string' ? first : first.url;
+    const host = new URL(u).hostname.replace(/^(www|feeds?|rss)\./, '');
+    if(/kill-the-newsletter\.com$|news\.google\.com$/.test(host)) return null;
+    return host;
+  }catch(e){ return null; }
+}
+function initialsOf(name){
+  const words = name.replace(/\(.*?\)/g, ' ').split(/\s+/).filter(w => w && !/^the$/i.test(w));
+  if(!words.length) return '?';
+  if(words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return (words[0][0] + words[1][0]).toUpperCase();
+}
+function logoHtml(src, it){
+  const site = src ? siteOf(src) : null;
+  const ini = initialsOf(it.source);
+  if(!site) return `<span class="src-logo fallback"><span class="src-ini">${ini}</span></span>`;
+  return `<span class="src-logo"><img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(site)}&sz=64" alt="" loading="lazy" onerror="this.parentNode.classList.add('fallback');this.remove();"><span class="src-ini">${ini}</span></span>`;
+}
 function sourceIdOf(item){ return SOURCES.find(s => s.name === item.source)?.id; }
 function updateUnseenBadges(){
   const cutoff = Date.now() - MAX_ITEM_AGE_HOURS * 60 * 60 * 1000;
@@ -970,6 +1034,7 @@ function renderFeed(){
     return;
   }
 
+  const srcByName = new Map(SOURCES.map(s => [s.name, s]));
   feedEl.innerHTML = filtered.slice(0, 200).map(it => {
     // date-only items show just the date: showing a time would be made up
     const time = isNaN(it.date.getTime()) ? '' : it.dateOnly
@@ -980,8 +1045,11 @@ function renderFeed(){
     return `
       <div class="entry ${isNew ? 'is-new' : ''}" style="--cat:${color}; --cat-tint:${catTint(it.cat)}">
         <div class="entry-meta">
-          <div class="src-name">${it.source}</div>
-          <div>${time}</div>
+          ${logoHtml(srcByName.get(it.source), it)}
+          <div class="src-text">
+            <div class="src-name">${it.source}</div>
+            <div class="src-time">${time}</div>
+          </div>
         </div>
         <div class="entry-title">
           ${isNew ? '<span class="new-badge">NEW</span>' : ''}<a href="${it.link}" target="_blank" rel="noopener noreferrer">${it.title}</a>
