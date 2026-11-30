@@ -373,12 +373,11 @@
     padding:14px 0;
     border-bottom:1px solid var(--hairline);
     animation:fadeIn 0.4s ease both;
-    border-left:2px solid transparent;
+    border-left:3px solid var(--cat, transparent);
     padding-left:10px;
     margin-left:-12px;
   }
   .entry.is-new{
-    border-left-color:var(--brass);
     background:linear-gradient(90deg, rgba(185,141,75,0.07), transparent 60%);
   }
   .new-badge{
@@ -405,14 +404,14 @@
     color:var(--muted);
     line-height:1.6;
   }
-  .entry-meta .src-tag{
-    display:inline-flex;
-    align-items:center;
-    gap:5px;
-    text-transform:uppercase;
-    letter-spacing:0.5px;
+  .entry-meta .src-name{
+    font-family:var(--sans);
+    font-size:13px;
+    font-weight:600;
+    line-height:1.4;
+    margin-bottom:2px;
+    color:var(--cat-tint, var(--paper));
   }
-  .entry-meta .src-tag .dot{width:6px;height:6px;}
   .entry-title a{
     font-family:var(--serif);
     font-size:16px;
@@ -505,11 +504,11 @@
 
 <script>
 const CATS = [
-  {id:'reg', label:'Regulation & Competition', color:'#A63D40'},
-  {id:'mkt', label:'Markets & Economy', color:'#B98D4B'},
-  {id:'tech', label:'Tech & AI', color:'#5C8D89'},
-  {id:'companies', label:'Companies', color:'#7D5BA6'},
-  {id:'wire', label:'Wires & Papers', color:'#8A93AC'},
+  {id:'reg', label:'Regulation & Competition', color:'#A63D40', tint:'#E88588'},
+  {id:'mkt', label:'Markets & Economy', color:'#B98D4B', tint:'#D9B57A'},
+  {id:'tech', label:'Tech & AI', color:'#5C8D89', tint:'#8CC4BE'},
+  {id:'companies', label:'Companies', color:'#7D5BA6', tint:'#B79DE0'},
+  {id:'wire', label:'Wires & Papers', color:'#8A93AC', tint:'#C3CADB'},
 ];
 
 let SOURCES = [
@@ -892,6 +891,11 @@ function catColor(catId){
   const c = CATS.find(c => c.id === catId);
   return c ? c.color : '#8A93AC';
 }
+// lighter version of the category colour, readable as text on the dark background
+function catTint(catId){
+  const c = CATS.find(c => c.id === catId);
+  return c ? c.tint : '#C3CADB';
+}
 
 function sourceIdOf(item){ return SOURCES.find(s => s.name === item.source)?.id; }
 function updateUnseenBadges(){
@@ -974,10 +978,10 @@ function renderFeed(){
     const color = catColor(it.cat);
     const isNew = isNewItem(it);
     return `
-      <div class="entry ${isNew ? 'is-new' : ''}">
+      <div class="entry ${isNew ? 'is-new' : ''}" style="--cat:${color}; --cat-tint:${catTint(it.cat)}">
         <div class="entry-meta">
+          <div class="src-name">${it.source}</div>
           <div>${time}</div>
-          <div class="src-tag"><span class="dot" style="background:${color}"></span>${it.source}</div>
         </div>
         <div class="entry-title">
           ${isNew ? '<span class="new-badge">NEW</span>' : ''}<a href="${it.link}" target="_blank" rel="noopener noreferrer">${it.title}</a>
