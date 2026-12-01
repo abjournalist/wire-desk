@@ -368,7 +368,7 @@
   }
   .entry{
     display:grid;
-    grid-template-columns:182px 1fr;
+    grid-template-columns:var(--meta-col, 160px) 1fr;
     gap:16px;
     padding:14px 0;
     border-bottom:1px solid var(--hairline);
@@ -405,22 +405,26 @@
     line-height:1.6;
     display:flex;
     align-items:center;
-    gap:9px;
+    gap:7px;
   }
   .entry-meta .src-text{min-width:0; line-height:1.4;}
   /* logo tile: the site's icon on a light square so dark logos stay visible on the dark page */
   .src-logo{
     flex:none;
-    width:28px;
-    height:28px;
-    border-radius:6px;
-    background:#F4F1EA;
+    width:20px;
+    height:20px;
+    border-radius:4px;
+    background:#E8E4D9;
     display:flex;
     align-items:center;
     justify-content:center;
     overflow:hidden;
   }
-  .src-logo img{width:20px; height:20px; display:block;}
+  .src-logo img{width:14px; height:14px; display:block;}
+  /* LOGO_STYLE 'bare': the icon sits straight on the dark page, no tile */
+  html[data-logo="bare"] .src-logo:not(.fallback){background:transparent; width:18px; height:18px;}
+  html[data-logo="bare"] .src-logo:not(.fallback) img{width:18px; height:18px;}
+  html[data-logo="none"]{--meta-col:150px;}
   .src-logo .src-ini{display:none;}
   /* fallback: coloured initials badge, used when there is no icon or it fails to load */
   .src-logo.fallback{
@@ -430,8 +434,9 @@
   .src-logo.fallback .src-ini{
     display:block;
     font-family:var(--mono);
-    font-size:10px;
+    font-size:8.5px;
     font-weight:700;
+    letter-spacing:0;
     color:var(--cat-tint, var(--paper));
   }
   .entry-meta .src-name{
@@ -955,8 +960,17 @@ function initialsOf(name){
   if(words.length === 1) return words[0].slice(0, 2).toUpperCase();
   return (words[0][0] + words[1][0]).toUpperCase();
 }
+// How the small logo beside each publication name looks. Change this one word to switch:
+//   'tile'     small light square with the site's icon (default)
+//   'bare'     the icon straight on the dark background, no square
+//   'initials' coloured initials badge only, no external images
+//   'none'     no logo at all
+const LOGO_STYLE = 'tile';
+document.documentElement.setAttribute('data-logo', LOGO_STYLE);
+
 function logoHtml(src, it){
-  const site = src ? siteOf(src) : null;
+  if(LOGO_STYLE === 'none') return '';
+  const site = (src && LOGO_STYLE !== 'initials') ? siteOf(src) : null;
   const ini = initialsOf(it.source);
   if(!site) return `<span class="src-logo fallback"><span class="src-ini">${ini}</span></span>`;
   return `<span class="src-logo"><img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(site)}&sz=64" alt="" loading="lazy" onerror="this.parentNode.classList.add('fallback');this.remove();"><span class="src-ini">${ini}</span></span>`;
