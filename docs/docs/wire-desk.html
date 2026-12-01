@@ -368,7 +368,7 @@
   }
   .entry{
     display:grid;
-    grid-template-columns:var(--meta-col, 160px) 1fr;
+    grid-template-columns:var(--meta-col, 152px) 1fr;
     gap:16px;
     padding:14px 0;
     border-bottom:1px solid var(--hairline);
@@ -411,19 +411,18 @@
   /* logo tile: the site's icon on a light square so dark logos stay visible on the dark page */
   .src-logo{
     flex:none;
-    width:20px;
-    height:20px;
-    border-radius:4px;
+    width:18px;
+    height:18px;
+    border-radius:3px;
     background:#E8E4D9;
     display:flex;
     align-items:center;
     justify-content:center;
     overflow:hidden;
   }
-  .src-logo img{width:14px; height:14px; display:block;}
-  /* LOGO_STYLE 'bare': the icon sits straight on the dark page, no tile */
-  html[data-logo="bare"] .src-logo:not(.fallback){background:transparent; width:18px; height:18px;}
-  html[data-logo="bare"] .src-logo:not(.fallback) img{width:18px; height:18px;}
+  .src-logo img{width:16px; height:16px; display:block;}   /* 16px = native favicon size, so it stays sharp */
+  /* LOGO_STYLE 'bare': the icon sits straight on the dark page, no frame */
+  html[data-logo="bare"] .src-logo:not(.fallback){background:transparent;}
   html[data-logo="none"]{--meta-col:150px;}
   .src-logo .src-ini{display:none;}
   /* fallback: coloured initials badge, used when there is no icon or it fails to load */
@@ -434,7 +433,7 @@
   .src-logo.fallback .src-ini{
     display:block;
     font-family:var(--mono);
-    font-size:8.5px;
+    font-size:8px;
     font-weight:700;
     letter-spacing:0;
     color:var(--cat-tint, var(--paper));
@@ -973,7 +972,7 @@ function logoHtml(src, it){
   const site = (src && LOGO_STYLE !== 'initials') ? siteOf(src) : null;
   const ini = initialsOf(it.source);
   if(!site) return `<span class="src-logo fallback"><span class="src-ini">${ini}</span></span>`;
-  return `<span class="src-logo"><img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(site)}&sz=64" alt="" loading="lazy" onerror="this.parentNode.classList.add('fallback');this.remove();"><span class="src-ini">${ini}</span></span>`;
+  return `<span class="src-logo"><img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(site)}&sz=32" alt="" loading="lazy" onerror="this.parentNode.classList.add('fallback');this.remove();"><span class="src-ini">${ini}</span></span>`;
 }
 function sourceIdOf(item){ return SOURCES.find(s => s.name === item.source)?.id; }
 function updateUnseenBadges(){
